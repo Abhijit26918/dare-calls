@@ -1,0 +1,122 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-baloo), system-ui, sans-serif;
+  --font-display: var(--font-bricolage), var(--font-baloo), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background-color: #fff4dc;
+  background-image: radial-gradient(#f3d9a4 1.2px, transparent 1.2px);
+  background-size: 22px 22px;
+  color: #1c1917;
+  font-family: var(--font-baloo), system-ui, sans-serif;
+}
+
+@layer components {
+  .font-display {
+    font-family: var(--font-display);
+  }
+  .toon-card {
+    border: 3px solid #000;
+    border-radius: 1.5rem;
+    background: #fff;
+    box-shadow: 6px 6px 0 #000;
+  }
+  .toon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    border: 3px solid #000;
+    border-radius: 1rem;
+    padding: 0.6rem 1.2rem;
+    font-weight: 800;
+    box-shadow: 4px 4px 0 #000;
+    transition: transform 0.08s, box-shadow 0.08s;
+    cursor: pointer;
+  }
+  .toon-btn:hover:not(:disabled) {
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0 #000;
+  }
+  .toon-btn:active:not(:disabled) {
+    transform: translate(3px, 3px);
+    box-shadow: 1px 1px 0 #000;
+  }
+  .toon-input {
+    border: 3px solid #000;
+    border-radius: 0.9rem;
+    background: #fffbf2;
+    padding: 0.6rem 0.9rem;
+    outline: none;
+  }
+  .toon-input:focus {
+    background: #fff;
+    box-shadow: 3px 3px 0 #000;
+  }
+  .toon-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    border: 3px solid #000;
+    border-radius: 999px;
+    padding: 0.3rem 0.9rem;
+    font-weight: 800;
+    box-shadow: 3px 3px 0 #000;
+  }
+  .toon-bubble {
+    position: relative;
+    border: 3px solid #000;
+    border-radius: 1.25rem;
+    background: #fff;
+    padding: 0.7rem 1rem;
+    font-size: 1.05rem;
+    line-height: 1.4;
+    box-shadow: 4px 4px 0 #000;
+    animation: pop 0.25s ease-out;
+  }
+  .toon-bubble::after {
+    content: "";
+    position: absolute;
+    bottom: -16px;
+    left: 50%;
+    border-width: 16px 12px 0;
+    border-style: solid;
+    border-color: #000 transparent transparent;
+  }
+  .toon-note {
+    border: 3px solid #000;
+    background: #fde047;
+    padding: 0.5rem 0.8rem;
+    font-weight: 800;
+    box-shadow: 4px 4px 0 #000;
+    animation: pop 0.3s cubic-bezier(0.2, 1.6, 0.4, 1);
+    max-width: 260px;
+  }
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes wobble {
+  0%,
+  100% {
+    transform: rotate(-2deg);
+  }
+  50% {
+    transform: rotate(2deg);
+  }
+}
+.wobble {
+  animation: wobble 2.4s ease-in-out infinite;
+}
