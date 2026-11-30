@@ -20,6 +20,7 @@ export default function AnimatedFace({
   levelRef,
   heat = 0,
   size = 280,
+  fluid = false,
 }: {
   kind: FaceKind;
   expression: Expression;
@@ -28,6 +29,7 @@ export default function AnimatedFace({
   levelRef?: RefObject<LevelSource | null>;
   heat?: number;
   size?: number;
+  fluid?: boolean;
 }) {
   const [frame, setFrame] = useState({ mouth: 0, bob: 0, tilt: 0, look: 0 });
   const [blink, setBlink] = useState(false);
@@ -74,5 +76,5 @@ export default function AnimatedFace({
     return () => clearTimeout(timer);
   }, []);
 
-  return <Face kind={kind} expression={expression} mouth={frame.mouth} bob={frame.bob} tilt={frame.tilt} look={frame.look} blink={blink} heat={heat} size={size} />;
+  return <Face kind={kind} expression={expression} mouth={frame.mouth} bob={frame.bob} tilt={frame.tilt} look={frame.look} blink={blink} heat={heat} size={size} fluid={fluid} />;
 }

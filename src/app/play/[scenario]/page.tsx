@@ -12,12 +12,12 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/play/[scenario]">): Promise<Metadata> {
   const { scenario: id } = await params;
   const s = getScenario(id);
-  return s ? { title: `${s.emoji} ${s.title} · Survive the Call`, description: s.tagline } : {};
+  return s ? { title: `${s.emoji} ${s.title} · Dare Calls`, description: s.tagline } : {};
 }
 
 export default function PlayPage({ params }: PageProps<"/play/[scenario]">) {
   return (
-    <main className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-5 py-8">
+    <main className="mx-auto flex w-full min-w-0 max-w-5xl flex-col gap-5 px-4 py-6 sm:gap-6 sm:px-5 sm:py-8">
       <Link href="/" className="w-fit font-bold text-zinc-600 hover:text-black">
         ← All calls
       </Link>
@@ -32,14 +32,5 @@ async function Play({ params }: { params: PageProps<"/play/[scenario]">["params"
   const { scenario: id } = await params;
   const scenario = getScenario(id);
   if (!scenario) notFound();
-  return (
-    <>
-      <div className="text-center">
-        <div className="text-5xl">{scenario.emoji}</div>
-        <h1 className="font-display mt-2 text-3xl leading-tight font-extrabold sm:text-5xl">{scenario.title}</h1>
-        <p className="mt-2 text-lg text-zinc-600">{scenario.tagline}</p>
-      </div>
-      <CallExperience scenarioId={scenario.id} />
-    </>
-  );
+  return <CallExperience scenarioId={scenario.id} />;
 }

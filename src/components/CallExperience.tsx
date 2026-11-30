@@ -207,6 +207,36 @@ export default function CallExperience({ scenarioId }: { scenarioId: ScenarioId 
     return () => clearTimeout(timer);
   }, [transcript, phase.kind]);
 
+  // Keep the phone screen awake during the call.
+  useEffect(() => {
+    if (phase.kind !== "live" || !("wakeLock" in navigator)) return;
+    let lock: WakeLockSentinel | null = null;
+    navigator.wakeLock
+      .request("screen")
+      .then((l) => (lock = l))
+      .catch(() => undefined);
+    return () => void lock?.release().catch(() => undefined);
+  }, [phase.kind]);
+
+  // Development only: /play/<id>?preview=live shows the call screen with a fake conversation.
+  useEffect(() => {
+    if (process.env.NODE_ENV === "production") return;
+    if (new URLSearchParams(window.location.search).get("preview") !== "live") return;
+    const t = setTimeout(() => {
+      setSecondsLeft(187);
+      setTranscript([
+        { source: "agent", text: "DJ? मतलब शादी में भी खुद ही गाना बजाओगे? Sharma ji का बेटा तो bank में officer है!", isFinal: true },
+        { source: "user", text: "Papa, woh mujhse zyada kamati hai, EMI ki tension mat lo.", isFinal: true },
+      ]);
+      setExpression("angry");
+      setSidekickExpression("shocked");
+      setMeter(22);
+      setAsides([{ id: 1, text: "📞 Papa is now calling Sharma ji", left: 10, rot: -4 }]);
+      setPhase({ kind: "live" });
+    }, 0);
+    return () => clearTimeout(t);
+  }, []);
+
   // Rotate scoring messages.
   useEffect(() => {
     if (phase.kind !== "scoring") return;
@@ -258,15 +288,16 @@ export default function CallExperience({ scenarioId }: { scenarioId: ScenarioId 
     const speaking = mode === "speaking";
     const goodPct = meter;
     return (
-      <div className="mx-auto w-full max-w-4xl">
-        <div className="mb-3 flex flex-wrap items-center gap-3">
-          <div className={`toon-pill ${secondsLeft <= 30 ? "animate-pulse bg-amber-300" : "bg-white"}`}>
+      <div className="mx-auto w-full min-w-0 max-w-4xl">
+        <div className="mb-3 flex min-w-0 items-center gap-2 sm:gap-3">
+          <div className={`toon-pill shrink-0 px-3 ${secondsLeft <= 30 ? "animate-pulse bg-amber-300" : "bg-white"}`}>
             <span className="h-2.5 w-2.5 rounded-full bg-red-500" />
-            {secondsLeft <= 30 ? `${secondsLeft}s left, wrap it up!` : `${mm}:${ss}`}
+            <span className="tabular-nums">{secondsLeft <= 30 ? `${secondsLeft}s!` : `${mm}:${ss}`}</span>
           </div>
-          <div className="toon-pill flex-1 bg-white">
-            <span className="whitespace-nowrap">{scenario.meter.label}</span>
-            <div className="relative h-4 flex-1 overflow-hidden rounded-full border-2 border-black bg-zinc-100">
+          <div className="toon-pill min-w-0 flex-1 bg-white px-3">
+            <span className="hidden whitespace-nowrap sm:inline">{scenario.meter.label}</span>
+            <span className="text-lg sm:hidden">{goodPct < 35 ? scenario.meter.lowEmoji : scenario.meter.highEmoji}</span>
+            <div className="relative h-4 min-w-0 flex-1 overflow-hidden rounded-full border-2 border-black bg-zinc-100">
               <div
                 className="h-full transition-all duration-700"
                 style={{
@@ -275,19 +306,21 @@ export default function CallExperience({ scenarioId }: { scenarioId: ScenarioId 
                 }}
               />
             </div>
-            <span className="whitespace-nowrap font-mono text-sm">
-              {goodPct < 35 ? scenario.meter.lowEmoji : scenario.meter.highEmoji} {formatMeter(scenario, meter)}
+            <span className="whitespace-nowrap font-mono text-xs sm:text-sm">
+              <span className="hidden sm:inline">{goodPct < 35 ? scenario.meter.lowEmoji : scenario.meter.highEmoji} </span>
+              {formatMeter(scenario, meter)}
             </span>
           </div>
         </div>
+        <div className="mb-2 text-center text-xs font-bold text-zinc-600 sm:hidden">{scenario.meter.label}</div>
 
-        <div className="relative h-[460px] overflow-hidden rounded-3xl border-[4px] border-black shadow-[8px_8px_0_#000] sm:h-[520px]">
+        <div className="relative h-[64svh] max-h-[560px] min-h-[420px] overflow-hidden rounded-3xl border-[4px] border-black shadow-[6px_6px_0_#000] sm:h-[520px] sm:shadow-[8px_8px_0_#000]">
           <Scene scene={scenario.scene} />
 
           {lastAgent && (
-            <div className="absolute left-1/2 top-4 z-20 w-[min(92%,560px)] -translate-x-1/2">
-              <div className="toon-bubble">
-                <span className="mr-2 font-extrabold" style={{ color: scenario.accent }}>
+            <div className="absolute left-1/2 top-3 z-20 w-[94%] max-w-[560px] -translate-x-1/2 sm:top-4">
+              <div className="toon-bubble max-h-[30svh] overflow-y-auto text-[15px] sm:max-h-none sm:text-[1.05rem]">
+                <span className="mr-1.5 font-extrabold" style={{ color: scenario.accent }}>
                   {character.name}:
                 </span>
                 {lastAgent.text}
@@ -295,25 +328,33 @@ export default function CallExperience({ scenarioId }: { scenarioId: ScenarioId 
             </div>
           )}
 
-          <div className={`absolute bottom-0 left-1/2 z-10 -translate-x-1/2 ${scenario.sidekick ? "sm:left-[42%]" : ""}`}>
-            <AnimatedFace kind={character.face} expression={expression} speaking={speaking} levelRef={tapRef} heat={heat} size={300} />
+          <div
+            className={`absolute bottom-0 z-10 w-[72%] max-w-[300px] -translate-x-1/2 ${
+              scenario.sidekick ? "left-[44%] sm:left-[42%]" : "left-1/2"
+            }`}
+          >
+            <AnimatedFace kind={character.face} expression={expression} speaking={speaking} levelRef={tapRef} heat={heat} fluid />
           </div>
 
           {scenario.sidekick && (
-            <div className="absolute bottom-0 right-2 z-10 hidden sm:block">
-              <div className="mb-1 text-center text-xs font-bold">{scenario.sidekick.name}</div>
-              <AnimatedFace kind={scenario.sidekick.face} expression={sidekickExpression} speaking={false} size={170} />
+            <div className="absolute bottom-0 right-1 z-10 w-[26%] max-w-[170px] sm:right-2">
+              <div className="mb-0.5 text-center text-[10px] font-bold sm:text-xs">{scenario.sidekick.name}</div>
+              <AnimatedFace kind={scenario.sidekick.face} expression={sidekickExpression} speaking={false} fluid />
             </div>
           )}
 
           {asides.map((a) => (
-            <div key={a.id} className="toon-note absolute top-1/3 z-30" style={{ left: `${a.left}%`, transform: `rotate(${a.rot}deg)` }}>
+            <div
+              key={a.id}
+              className="toon-note absolute top-[38%] z-30 max-w-[70%] text-sm sm:max-w-[260px] sm:text-base"
+              style={{ left: `${Math.min(a.left, 25)}%`, transform: `rotate(${a.rot}deg)` }}
+            >
               {a.text}
             </div>
           ))}
 
           {lastUser && (
-            <div className="absolute bottom-4 left-4 z-20 max-w-[55%] rounded-2xl border-[3px] border-black bg-sky-200 px-3 py-2 text-sm shadow-[3px_3px_0_#000]">
+            <div className="absolute bottom-3 left-3 z-20 max-h-[22svh] max-w-[62%] overflow-y-auto rounded-2xl border-[3px] border-black bg-sky-200 px-3 py-2 text-[13px] leading-snug shadow-[3px_3px_0_#000] sm:bottom-4 sm:left-4 sm:max-w-[55%] sm:text-sm">
               <span className="font-extrabold">You: </span>
               {lastUser.text}
             </div>
@@ -321,7 +362,7 @@ export default function CallExperience({ scenarioId }: { scenarioId: ScenarioId 
 
           {audioBlocked && (
             <button
-              onClick={() => tapRef.current && convRef.current?.startAudioPlayback().then(() => setAudioBlocked(false))}
+              onClick={() => convRef.current?.startAudioPlayback().then(() => setAudioBlocked(false))}
               className="toon-btn absolute left-1/2 top-1/2 z-40 -translate-x-1/2 bg-amber-300"
             >
               🔈 Tap to hear {character.name}
@@ -329,20 +370,23 @@ export default function CallExperience({ scenarioId }: { scenarioId: ScenarioId 
           )}
         </div>
 
-        <div className="mt-5 flex items-center justify-center gap-4">
+        <div className="mt-4 grid grid-cols-[auto_1fr] gap-3 sm:mt-5 sm:flex sm:justify-center sm:gap-4">
           <button
             onClick={async () => {
               await convRef.current?.setMicMuted(!muted);
               setMuted(!muted);
             }}
-            className="toon-btn bg-white"
+            className={`toon-btn py-3.5 ${muted ? "bg-amber-300" : "bg-white"}`}
+            aria-label={muted ? "Unmute microphone" : "Mute microphone"}
           >
-            {muted ? "🎙️ Unmute" : "🔇 Mute"}
+            {muted ? "🎙️" : "🔇"}
+            <span className="hidden sm:inline">{muted ? "Unmute" : "Mute"}</span>
           </button>
-          <button onClick={hangUp} className="toon-btn bg-red-500 text-white">
-            📵 Hang up & get verdict
+          <button onClick={hangUp} className="toon-btn bg-red-500 py-3.5 text-lg text-white">
+            📵 Hang up<span className="hidden sm:inline"> & get verdict</span>
           </button>
         </div>
+        {muted && <p className="mt-2 text-center text-sm font-bold text-amber-700">You&apos;re muted. {character.name} can&apos;t hear you.</p>}
       </div>
     );
   }
@@ -362,7 +406,12 @@ export default function CallExperience({ scenarioId }: { scenarioId: ScenarioId 
   // ───────────────────────────── setup / error ─────────────────────────────
   const missing = scenario.fields.some((f) => f.required && (fields[f.key] ?? "").trim().length < 2);
   return (
-    <div className="mx-auto w-full max-w-2xl">
+    <div className="mx-auto w-full min-w-0 max-w-2xl">
+      <div className="mb-5 text-center">
+        <div className="text-5xl">{scenario.emoji}</div>
+        <h1 className="font-display mt-2 text-3xl leading-tight font-extrabold sm:text-5xl">{scenario.title}</h1>
+        <p className="mt-2 text-lg text-zinc-600">{scenario.tagline}</p>
+      </div>
       {phase.kind === "error" && (
         <div className="toon-card mb-4 bg-red-100 p-3 text-sm">
           {phase.message}{" "}
@@ -379,7 +428,7 @@ export default function CallExperience({ scenarioId }: { scenarioId: ScenarioId 
           e.preventDefault();
           if (!missing) void start();
         }}
-        className="toon-card flex flex-col gap-5 p-6"
+        className="toon-card flex flex-col gap-5 p-4 sm:p-6"
       >
         {scenario.characters.length > 1 && (
           <div className="flex flex-col gap-2">
@@ -441,7 +490,7 @@ export default function CallExperience({ scenarioId }: { scenarioId: ScenarioId 
                 maxLength={f.maxLength}
                 placeholder={f.placeholder}
                 onChange={(e) => setFields({ ...fields, [f.key]: e.target.value })}
-                className="toon-input text-sm"
+                className="toon-input"
               />
             ) : (
               <input

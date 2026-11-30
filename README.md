@@ -1,4 +1,4 @@
-# Survive the Call 📞
+# Dare Calls 📞
 
 The calls everyone dreads, now with AI. Talk out loud to a cartoon character on a real-time voice call, get roasted, and get a verdict you can share.
 

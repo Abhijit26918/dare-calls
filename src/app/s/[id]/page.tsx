@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: PageProps<"/s/[id]">): Promis
   const card = await getScorecard(id);
   if (!card) return { title: "Scorecard not found" };
   const s = getScenario(card.scenario)!;
-  const title = `${cardTitle(card)} · Survive the Call`;
+  const title = `${cardTitle(card)} · Dare Calls`;
   return {
     title,
     description: `"${card.headline}" ${s.emoji} ${s.title}. Can you do better?`,
@@ -58,9 +58,9 @@ async function ScorecardView({ params, searchParams }: PageProps<"/s/[id]">) {
   const big = card.scenario === "raise" && card.raisePercent ? `+${card.raisePercent}%` : card.score.toFixed(1);
 
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-5 py-8">
+    <main className="mx-auto flex w-full min-w-0 max-w-3xl flex-col gap-5 px-4 py-6 sm:gap-6 sm:px-5 sm:py-8">
       <Link href="/" className="w-fit font-bold text-zinc-600 hover:text-black">
-        ← Survive the Call
+        ← Dare Calls
       </Link>
 
       <article className="toon-card overflow-hidden">
@@ -73,7 +73,7 @@ async function ScorecardView({ params, searchParams }: PageProps<"/s/[id]">) {
               {s.emoji} {card.name || "Someone"} {card.context}
             </div>
             <div className="mt-2 flex flex-wrap items-end justify-center gap-3 sm:justify-start">
-              <span className="font-display text-7xl leading-none font-extrabold" style={{ color: card.outcome.color }}>
+              <span className="font-display text-6xl leading-none font-extrabold sm:text-7xl" style={{ color: card.outcome.color }}>
                 {big}
               </span>
               {card.scenario !== "raise" && <span className="pb-2 text-xl font-bold text-zinc-500">/ 10</span>}

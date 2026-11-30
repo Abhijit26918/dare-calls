@@ -12,28 +12,31 @@ const CARD_BG: Record<ScenarioId, string> = {
   interview: "#dcfce7",
 };
 
+const HERO = [
+  { kind: "papa", expression: "angry", heat: 0.6, delay: "0s" },
+  { kind: "mummy", expression: "shocked", heat: 0, delay: "0.4s" },
+  { kind: "boss", expression: "suspicious", heat: 0, delay: "0.8s" },
+  { kind: "rex", expression: "angry", heat: 0, delay: "1.2s" },
+] as const;
+
 export default function Home() {
   return (
-    <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col items-center px-5 py-10 sm:py-14">
-      <header className="mb-10 flex flex-col items-center text-center">
-        <div className="mb-2 flex items-end gap-1">
-          <div className="wobble">
-            <Face kind="papa" expression="angry" heat={0.6} size={110} />
-          </div>
-          <div className="wobble" style={{ animationDelay: "0.4s" }}>
-            <Face kind="mummy" expression="shocked" size={96} />
-          </div>
-          <div className="wobble" style={{ animationDelay: "0.8s" }}>
-            <Face kind="boss" expression="suspicious" size={96} />
-          </div>
-          <div className="wobble" style={{ animationDelay: "1.2s" }}>
-            <Face kind="rex" expression="angry" size={96} />
-          </div>
+    <main className="mx-auto flex w-full max-w-5xl min-w-0 flex-1 flex-col items-center px-4 py-8 sm:px-5 sm:py-14">
+      <header className="mb-8 flex w-full flex-col items-center text-center sm:mb-10">
+        <div className="mb-2 flex w-full max-w-md items-end justify-center gap-1">
+          {HERO.map((h) => (
+            <div key={h.kind} className="wobble w-1/4 max-w-[110px]" style={{ animationDelay: h.delay }}>
+              <Face kind={h.kind} expression={h.expression} heat={h.heat} fluid />
+            </div>
+          ))}
         </div>
-        <h1 className="font-display text-5xl leading-none font-extrabold tracking-tight sm:text-7xl">
-          Survive the <span className="rounded-2xl border-[4px] border-black bg-yellow-300 px-3 shadow-[5px_5px_0_#000]">Call</span>
+        <h1 className="font-display text-6xl leading-none font-extrabold tracking-tight sm:text-8xl">
+          Dare{" "}
+          <span className="inline-block -rotate-2 rounded-2xl border-[4px] border-black bg-yellow-300 px-3 shadow-[5px_5px_0_#000]">
+            Calls
+          </span>
         </h1>
-        <p className="mt-6 max-w-xl text-xl text-zinc-700">
+        <p className="mt-5 max-w-xl text-lg text-zinc-700 sm:mt-6 sm:text-xl">
           The calls everyone dreads, now with AI. Talk out loud, get roasted, get a verdict you can share.
         </p>
         <Suspense fallback={null}>
@@ -41,22 +44,22 @@ export default function Home() {
         </Suspense>
       </header>
 
-      <section className="grid w-full gap-6 sm:grid-cols-2">
+      <section className="grid w-full gap-5 sm:grid-cols-2 sm:gap-6">
         {SCENARIOS.map((s) => {
           const c = s.characters[0];
           return (
             <Link
               key={s.id}
               href={`/play/${s.id}`}
-              className="group toon-card flex items-center gap-4 overflow-hidden p-5 transition hover:-translate-x-1 hover:-translate-y-1 hover:shadow-[10px_10px_0_#000]"
+              className="group toon-card flex min-w-0 items-center gap-3 overflow-hidden p-4 transition active:translate-x-1 active:translate-y-1 active:shadow-[2px_2px_0_#000] sm:gap-4 sm:p-5 sm:hover:-translate-x-1 sm:hover:-translate-y-1 sm:hover:shadow-[10px_10px_0_#000]"
               style={{ background: CARD_BG[s.id] }}
             >
-              <div className="shrink-0 transition group-hover:rotate-[-4deg]">
-                <Face kind={c.face} expression={s.id === "raise" ? "suspicious" : s.id === "interview" ? "neutral" : "shocked"} size={120} />
+              <div className="w-24 shrink-0 transition group-hover:rotate-[-4deg] sm:w-32">
+                <Face kind={c.face} expression={s.id === "raise" ? "suspicious" : s.id === "interview" ? "neutral" : "shocked"} fluid />
               </div>
-              <div className="flex flex-col gap-1">
-                <div className="text-3xl">{s.emoji}</div>
-                <div className="font-display text-xl leading-tight font-extrabold">{s.title}</div>
+              <div className="flex min-w-0 flex-col gap-1">
+                <div className="text-2xl sm:text-3xl">{s.emoji}</div>
+                <div className="font-display text-lg leading-tight font-extrabold sm:text-xl">{s.title}</div>
                 <div className="text-sm text-zinc-600">{s.hook}</div>
                 <div className="mt-2 w-fit rounded-xl border-[3px] border-black bg-green-400 px-3 py-1 text-sm font-extrabold shadow-[3px_3px_0_#000]">
                   📞 Call {c.name}
@@ -67,7 +70,7 @@ export default function Home() {
         })}
       </section>
 
-      <footer className="mt-14 flex flex-col items-center gap-1 text-center text-sm text-zinc-600">
+      <footer className="mt-12 flex flex-col items-center gap-1 text-center text-sm text-zinc-600 sm:mt-14">
         <Link href="/leaderboard" className="font-bold underline">
           🏆 Leaderboard
         </Link>
@@ -92,7 +95,7 @@ async function LiveCount() {
   if (!stats || stats.total === 0) return null;
   const disowned = stats.byScenario["love-marriage"].loseRate;
   return (
-    <p className="mt-4 toon-pill bg-white text-sm">
+    <p className="toon-pill mt-4 bg-white text-sm">
       {stats.total.toLocaleString()} calls survived (barely)
       {disowned !== null ? ` · ${disowned}% got disowned 🩴` : ""}
     </p>

@@ -6,15 +6,15 @@ import Face from "@/components/Face";
 import { SCENARIOS } from "@/lib/scenarios";
 import { getStats, topCards } from "@/lib/stats";
 
-export const metadata: Metadata = { title: "Leaderboard · Survive the Call" };
+export const metadata: Metadata = { title: "Leaderboard · Dare Calls" };
 
 export default function LeaderboardPage() {
   return (
-    <main className="mx-auto flex w-full max-w-5xl flex-col gap-8 px-5 py-8">
+    <main className="mx-auto flex w-full min-w-0 max-w-5xl flex-col gap-6 px-4 py-6 sm:gap-8 sm:px-5 sm:py-8">
       <Link href="/" className="w-fit font-bold text-zinc-600 hover:text-black">
-        ← Survive the Call
+        ← Dare Calls
       </Link>
-      <h1 className="font-display text-5xl font-extrabold">🏆 Hall of Fame (and Shame)</h1>
+      <h1 className="font-display text-4xl font-extrabold sm:text-5xl">🏆 Hall of Fame (and Shame)</h1>
       <Suspense fallback={<p>Loading…</p>}>
         <Boards />
       </Suspense>

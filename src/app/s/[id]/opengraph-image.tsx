@@ -3,7 +3,7 @@ import Face from "@/components/Face";
 import { getScenario } from "@/lib/scenarios";
 import { getScorecard } from "@/lib/scoring";
 
-export const alt = "Survive the Call verdict";
+export const alt = "Dare Calls verdict";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -21,7 +21,7 @@ export default async function Image({ params }: { params: Promise<{ id: string }
   if (!card) {
     return new ImageResponse(
       <div style={{ display: "flex", width: "100%", height: "100%", background: "#fff4dc", alignItems: "center", justifyContent: "center", fontSize: 80, fontWeight: 800 }}>
-        Survive the Call
+        Dare Calls
       </div>,
       size,
     );
@@ -65,7 +65,7 @@ export default async function Image({ params }: { params: Promise<{ id: string }
             </div>
             <div style={{ display: "flex", fontSize: 34, fontWeight: 700, marginTop: 26, color: "#18181b" }}>&ldquo;{headline}&rdquo;</div>
             <div style={{ display: "flex", marginTop: "auto", justifyContent: "space-between", fontSize: 26, fontWeight: 800 }}>
-              <div style={{ display: "flex" }}>📞 SURVIVE THE CALL</div>
+              <div style={{ display: "flex" }}>📞 DARE CALLS</div>
               <div style={{ display: "flex", color: "#16a34a" }}>Your turn →</div>
             </div>
           </div>

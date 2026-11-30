@@ -79,7 +79,7 @@ export async function createBrowserSession(body: {
       },
       ttlSeconds: 120,
       metadata: body.metadata,
-      webhookTags: { app: "survive-the-screen" },
+      webhookTags: { app: "dare-calls" },
     }),
     cache: "no-store",
   });

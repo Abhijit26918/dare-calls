@@ -17,6 +17,8 @@ export interface FaceProps {
   tilt?: number;
   bob?: number;
   size?: number;
+  /** Scale to the parent's width instead of a fixed pixel size (responsive layouts). */
+  fluid?: boolean;
 }
 
 const INK = "#1c1917";
@@ -281,11 +283,18 @@ export default function Face({
   tilt = 0,
   bob = 0,
   size = 240,
+  fluid = false,
 }: FaceProps) {
   const lk = LOOKS[kind];
   const blush = expression === "happy" || expression === "laughing" || kind === "mummy" || kind === "maya";
   return (
-    <svg width={size} height={(size * 262) / 240} viewBox="0 0 240 262" xmlns="http://www.w3.org/2000/svg">
+    <svg
+      width={fluid ? "100%" : size}
+      height={fluid ? undefined : (size * 262) / 240}
+      viewBox="0 0 240 262"
+      xmlns="http://www.w3.org/2000/svg"
+      style={fluid ? { display: "block", height: "auto" } : undefined}
+    >
       <g transform={`translate(0 ${bob}) rotate(${tilt} 120 200)`}>
         {BackLayer({ kind, look: lk })}
         {Body({ kind, look: lk })}

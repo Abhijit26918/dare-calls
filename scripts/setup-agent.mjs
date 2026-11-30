@@ -1,4 +1,4 @@
-// Creates (or updates) the "Survive the Screen" agent in your Speko workspace.
+// Creates (or updates) the "Dare Calls" agent in your Speko workspace.
 // Usage: npm run setup:agent
 // The per-interview prompt is sent with each session; this agent holds the
 // defaults (language routing, turn-taking, call cap) and shows up in the console.
@@ -12,7 +12,7 @@ if (!apiKey) {
 const speko = new Speko({ apiKey });
 
 const params = {
-  name: "Survive the Screen - Interviewer",
+  name: "Dare Calls - Characters",
   systemPrompt:
     "You are a professional job interviewer running a short spoken phone screen. Ask one question at a time and keep turns under three sentences.",
   intent: { language: "en", optimizeFor: "latency" },
