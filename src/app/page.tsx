@@ -96,7 +96,7 @@ async function LiveCount() {
   const disowned = stats.byScenario["love-marriage"].loseRate;
   return (
     <p className="toon-pill mt-4 bg-white text-sm">
-      {stats.total.toLocaleString()} calls survived (barely)
+      {stats.total.toLocaleString()} {stats.total === 1 ? "call" : "calls"} survived (barely)
       {disowned !== null ? ` · ${disowned}% got disowned 🩴` : ""}
     </p>
   );
